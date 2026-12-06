@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Malibu — демо сайта</title>
+<style>
+:root{
+  --sun:#f6a33c; --sun-deep:#e4752a; --sand:#fff3e2; --ink:#3a2a1a; --line:#f1ddc0;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--sand); color:var(--ink); line-height:1.5}
+h1,h2,h3{margin:0 0 .3em; font-weight:800}
+p{margin:0 0 1em}
+.demo-badge{position:fixed; top:0; left:0; right:0; z-index:999; background:var(--ink); color:#fff; text-align:center; font-size:13px; padding:7px 10px}
+.wrap{max-width:720px; margin:0 auto; padding:0 20px}
+header.hero{padding:52px 0 40px; text-align:center; color:#fff; background:linear-gradient(135deg,var(--sun) 0%, var(--sun-deep) 100%)}
+header.hero .wrap{padding-top:34px}
+.logo{font-size:14px; letter-spacing:.3em; text-transform:uppercase; opacity:.9; margin-bottom:14px}
+h1.title{font-size:32px; line-height:1.2}
+.hero p.lead{font-size:16px; max-width:460px; margin:14px auto 0; opacity:.95}
+.stars{font-size:14px; margin-top:18px; background:rgba(255,255,255,.2); display:inline-block; padding:6px 14px; border-radius:999px}
+
+section{padding:42px 0}
+h2.h{font-size:22px; text-align:center; margin-bottom:6px}
+p.sub{text-align:center; color:#8a6b48; font-size:14px; max-width:460px; margin:0 auto 28px}
+
+.cfg{background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 10px 30px -18px rgba(228,117,42,.35)}
+.row-label{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#a9835a; margin:18px 0 8px}
+.row-label:first-child{margin-top:0}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font-size:14px; padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; transition:.15s}
+.chip.active{background:var(--sun-deep); color:#fff; border-color:var(--sun-deep)}
+.result{margin-top:18px; padding:18px; background:var(--sand); border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:12px}
+.result .label{font-size:13px; color:#8a6b48}
+.result b{font-size:22px}
+.btn{display:block; font-weight:700; background:var(--sun-deep); color:#fff; padding:13px 20px; border-radius:11px; text-decoration:none; text-align:center; font-size:15px; width:100%; margin-top:16px}
+.small-note{font-size:12px; color:#a9835a; text-align:center; margin-top:8px}
+
+.reviews{display:flex; flex-direction:column; gap:12px}
+.rev{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; font-family:Georgia,serif}
+.rev p{font-size:14px; margin:0 0 8px; font-style:italic}
+.rev .who{font-size:12px; color:#a9835a; font-family:system-ui,sans-serif}
+
+.info-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.info-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px}
+.info-card .ico{font-size:22px; margin-bottom:6px; display:block}
+.info-card h3{font-size:14px; margin-bottom:4px}
+.info-card p{font-size:13px; color:#6b543a; margin:0}
+
+footer{padding:34px 0 60px; text-align:center; font-size:13px; color:#a9835a}
+footer a.contact{color:var(--sun-deep); font-weight:700; text-decoration:none}
+
+.rv{opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s}
+.rv.show{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1!important; transform:none!important; transition:none}}
+</style>
+</head>
+<body>
+<div class="demo-badge">ДЕМО-ВЕРСИЯ — пример сайта для Malibu, не официальная студия загара</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="logo">Malibu · Студия загара</div>
+    <h1 class="title">Ровный загар<br>в любое время года</h1>
+    <p class="lead">ул. Кичик Мирабад, 28А. Подберите время сеанса по типу кожи и сразу запишитесь на удобный слот.</p>
+    <div class="stars">★★★★★ 4,8 · 69 оценок на Яндекс Картах</div>
+  </div>
+</header>
+
+<section class="rv">
+  <div class="wrap">
+    <h2 class="h">Подберите сеанс</h2>
+    <p class="sub">Расчёт ориентировочный, от 4000 сум/мин — точное время для вашей кожи подскажет администратор на месте</p>
+    <div class="cfg">
+      <div class="row-label">Тип кожи</div>
+      <div class="chips" data-group="skin">
+        <div class="chip" data-val="Очень светлая">Очень светлая</div>
+        <div class="chip active" data-val="Светлая">Светлая</div>
+        <div class="chip" data-val="Смуглая">Смуглая</div>
+        <div class="chip" data-val="Уже есть загар">Уже есть загар</div>
+      </div>
+      <div class="row-label">Это ваш первый визит?</div>
+      <div class="chips" data-group="first">
+        <div class="chip active" data-val="Да, первый раз">Да, первый раз</div>
+        <div class="chip" data-val="Нет, бывал(а) раньше">Нет, бывал(а) раньше</div>
+      </div>
+      <div class="result">
+        <div><div class="label">Рекомендуемое время сеанса</div><b id="minutesOut">—</b></div>
+        <div style="text-align:right"><div class="label">Ориентир цены</div><b id="priceOut">—</b></div>
+      </div>
+      <a class="btn" id="callBtn" href="tel:+998909468998">Позвонить и записаться</a>
+      <p class="small-note">Крем для усиления загара можно купить на месте</p>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="wrap">
+    <h2 class="h">Что говорят клиенты</h2>
+    <p class="sub">Реальные отзывы с Яндекс Карт</p>
+    <div class="reviews">
+      <div class="rev"><p>«Приветливые администраторы, всегда подскажут для правильного загара»</p><div class="who">— Кирилл К., Яндекс Карты</div></div>
+      <div class="rev"><p>«Мощные лампы, загар можно быстро получить — главное не увлекаться по времени»</p><div class="who">— Нигина Ш., Яндекс Карты</div></div>
+      <div class="rev"><p>«Хороший солярий, всегда вовремя меняют лампы, записываться лучше заранее»</p><div class="who">— alena l., Яндекс Карты</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="wrap">
+    <h2 class="h">Коротко о студии</h2>
+    <div class="info-grid">
+      <div class="info-card"><span class="ico">📍</span><h3>Адрес</h3><p>ул. Кичик Мирабад, 28А, рядом с м. Мингурюк</p></div>
+      <div class="info-card"><span class="ico">💡</span><h3>Оборудование</h3><p>Вертикальный солярий, лампы меняют регулярно</p></div>
+      <div class="info-card"><span class="ico">💰</span><h3>Цена</h3><p>От 4000 сум за минуту — зависит от типа кожи</p></div>
+      <div class="info-card"><span class="ico">🧴</span><h3>Уход</h3><p>В продаже кремы для усиления и закрепления загара</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Демо-версия сайта. Настоящие контакты Malibu:</p>
+  <p><a class="contact" href="tel:+998909468998">+998 90 946 89 98</a></p>
+  <p>Сайт сделан студией Амира Кауысбекова — <a class="contact" href="https://amir-demos.kauysbekovamir.workers.dev" target="_blank" rel="noopener">amir-demos.kauysbekovamir.workers.dev</a></p>
+</footer>
+
+<script>
+const BASE_MIN = {"Очень светлая":5, "Светлая":8, "Смуглая":12, "Уже есть загар":15};
+const PRICE_PER_MIN = 4000;
+const state = {skin:"Светлая", first:"Да, первый раз"};
+
+function render(){
+  let minutes = BASE_MIN[state.skin];
+  if(state.first === "Да, первый раз") minutes = Math.max(5, minutes - 3);
+  document.getElementById('minutesOut').textContent = minutes + ' мин';
+  document.getElementById('priceOut').textContent = (minutes*PRICE_PER_MIN).toLocaleString('ru-RU') + ' сум';
+}
+
+document.querySelectorAll('.chips').forEach(group=>{
+  const key = group.dataset.group;
+  group.addEventListener('click', e=>{
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    group.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    state[key] = chip.dataset.val;
+    render();
+  });
+});
+render();
+
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!rm && 'IntersectionObserver' in window){
+  const io = new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show'); io.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+} else {
+  document.querySelectorAll('.rv').forEach(el=>el.classList.add('show'));
+}
+</script>
+</body>
+</html>

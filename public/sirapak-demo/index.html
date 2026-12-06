@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sirapak — демо сайта</title>
+<style>
+:root{
+  --teak:#3c2a1e; --gold:#b6873a; --cream:#f6ede0; --sand:#efe1cb;
+  --ink:#2c201a; --line:#e3d2b8;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Georgia","Noto Serif",serif; background:var(--cream); color:var(--ink); line-height:1.55}
+h1,h2,h3{font-family:"Georgia",serif; margin:0 0 .3em}
+p{margin:0 0 1em}
+.demo-badge{
+  position:fixed; top:0; left:0; right:0; z-index:999;
+  background:var(--teak); color:#fff; text-align:center;
+  font-family:system-ui,sans-serif; font-size:13px; padding:7px 10px;
+}
+.wrap{max-width:720px; margin:0 auto; padding:0 20px}
+header.hero{
+  padding:52px 0 40px; text-align:center; color:#fff;
+  background:linear-gradient(160deg,#2c1d13, var(--teak) 60%);
+}
+header.hero .wrap{padding-top:34px}
+.logo{font-size:14px; letter-spacing:.35em; text-transform:uppercase; color:var(--gold); margin-bottom:16px}
+h1.title{font-size:32px; line-height:1.25}
+.hero p.lead{font-size:16px; max-width:460px; margin:16px auto 0; color:#e9ddcc}
+.stars{color:var(--gold); font-size:14px; margin-top:18px; font-family:system-ui,sans-serif}
+
+section{padding:42px 0}
+h2.h{font-size:22px; text-align:center; margin-bottom:6px}
+p.sub{text-align:center; color:#7a6150; font-size:14px; max-width:460px; margin:0 auto 28px}
+
+.cfg{background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 10px 30px -18px rgba(60,42,30,.35)}
+.row-label{font-family:system-ui,sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#9c8468; margin:18px 0 8px}
+.row-label:first-child{margin-top:0}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{font-family:system-ui,sans-serif; font-size:14px; padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; transition:.15s}
+.chip.active{background:var(--teak); color:#fff; border-color:var(--teak)}
+.desc-box{margin:18px 0 0; padding:16px; background:var(--sand); border-radius:12px; font-size:14px}
+.desc-box b{display:block; margin-bottom:4px; font-family:system-ui,sans-serif; font-size:13px; color:#7a6150; text-transform:uppercase; letter-spacing:.05em}
+.btn{display:block; font-family:system-ui,sans-serif; font-weight:600; background:var(--teak); color:#fff; padding:13px 20px; border-radius:11px; text-decoration:none; text-align:center; font-size:15px; width:100%; margin-top:18px}
+.small-note{font-family:system-ui,sans-serif; font-size:12px; color:#9c8468; text-align:center; margin-top:8px}
+
+.reviews{display:flex; flex-direction:column; gap:12px}
+.rev{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px}
+.rev p{font-size:14px; margin:0 0 8px; font-style:italic}
+.rev .who{font-family:system-ui,sans-serif; font-size:12px; color:#9c8468}
+
+.info-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.info-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; font-family:system-ui,sans-serif}
+.info-card .ico{font-size:22px; margin-bottom:6px; display:block}
+.info-card h3{font-size:14px; font-family:system-ui,sans-serif; margin-bottom:4px}
+.info-card p{font-size:13px; color:#6b5744; margin:0}
+
+footer{padding:34px 0 60px; text-align:center; font-family:system-ui,sans-serif; font-size:13px; color:#9c8468}
+footer a.contact{color:var(--teak); font-weight:600}
+
+.rv{opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s}
+.rv.show{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1!important; transform:none!important; transition:none}}
+</style>
+</head>
+<body>
+<div class="demo-badge">ДЕМО-ВЕРСИЯ — пример сайта для Sirapak, не официальный сайт салона</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="logo">Sirapak</div>
+    <h1 class="title">Тайский массаж<br>в центре Ташкента</h1>
+    <p class="lead">1-й тупик Бешагач, 6. Мастера из Таиланда, традиционные техники. Выберите вид массажа — пришлём свободное время в Instagram.</p>
+    <div class="stars">★★★★★ 5,0 · 233 оценки на Яндекс Картах</div>
+  </div>
+</header>
+
+<section class="rv">
+  <div class="wrap">
+    <h2 class="h">Подберите массаж</h2>
+    <p class="sub">Точное время и цену сеанса уточняет администратор — запись заранее обязательна</p>
+    <div class="cfg">
+      <div class="row-label">Вид массажа</div>
+      <div class="chips" data-group="type">
+        <div class="chip active" data-val="Классический тайский">Классический тайский</div>
+        <div class="chip" data-val="Масляный">Масляный</div>
+        <div class="chip" data-val="Стопы и голени">Стопы и голени</div>
+        <div class="chip" data-val="Спина и шея">Спина и шея</div>
+      </div>
+      <div class="row-label">Длительность</div>
+      <div class="chips" data-group="dur">
+        <div class="chip" data-val="60 минут">60 минут</div>
+        <div class="chip active" data-val="90 минут">90 минут</div>
+        <div class="chip" data-val="120 минут">120 минут</div>
+      </div>
+      <div class="desc-box" id="descBox"><b>О массаже</b><span id="descText"></span></div>
+      <a class="btn" id="igBtn" href="#" target="_blank" rel="noopener">Написать в Instagram и выбрать время</a>
+      <p class="small-note">Перед сеансом — короткая анкета: масло, интенсивность, зоны внимания</p>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="wrap">
+    <h2 class="h">Что говорят клиенты</h2>
+    <p class="sub">Реальные отзывы с Яндекс Карт</p>
+    <div class="reviews">
+      <div class="rev"><p>«Очень чисто и всё продумано: бахилы, свечи, настоящая тайская музыка»</p><div class="who">— Маргарита К., Яндекс Карты</div></div>
+      <div class="rev"><p>«Сочетание растяжки, мягкого надавливания и проработки мышц — перезагрузка для тела»</p><div class="who">— Виктория А., Яндекс Карты</div></div>
+      <div class="rev"><p>«Прекрасный интерьер, администраторы внимательные, массаж великолепный»</p><div class="who">— Василий Т., Яндекс Карты</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="wrap">
+    <h2 class="h">Коротко о салоне</h2>
+    <div class="info-grid">
+      <div class="info-card"><span class="ico">🇹🇭</span><h3>Мастера</h3><p>Специалисты из Таиланда, традиционные техники</p></div>
+      <div class="info-card"><span class="ico">📍</span><h3>Адрес</h3><p>1-й тупик Бешагач, 6, рядом м. Узбекистанская</p></div>
+      <div class="info-card"><span class="ico">🕐</span><h3>Режим</h3><p>Ежедневно, запись заранее — свободное время быстро разбирают</p></div>
+      <div class="info-card"><span class="ico">🎁</span><h3>Подарок</h3><p>Есть подарочные сертификаты на сеанс</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Демо-версия сайта. Настоящие контакты Sirapak:</p>
+  <p><a class="contact" href="tel:+998909718659">+998 90 971 86 59</a></p>
+  <p>Сайт сделан студией Амира Кауысбекова — <a class="contact" href="https://amir-demos.kauysbekovamir.workers.dev" target="_blank" rel="noopener">amir-demos.kauysbekovamir.workers.dev</a></p>
+</footer>
+
+<script>
+const DESCR = {
+  "Классический тайский":"Растяжка, точечное надавливание и проработка мышц по всему телу — классика тайской школы.",
+  "Масляный":"Более мягкая техника с ароматным маслом, расслабляет без интенсивного давления.",
+  "Стопы и голени":"Точечный массаж стоп и голеней — снимает усталость после долгого дня на ногах.",
+  "Спина и шея":"Прицельная проработка спины, шеи и плеч — то, что чаще всего затекает в офисе."
+};
+const state = {type:"Классический тайский", dur:"90 минут"};
+
+function render(){
+  document.getElementById('descText').textContent = DESCR[state.type];
+  const text = encodeURIComponent(`Здравствуйте! Хочу записаться: ${state.type}, ${state.dur}. Подскажите свободное время и цену.`);
+  document.getElementById('igBtn').href = `https://ig.me/m/sirapak.uz?text=${text}`;
+}
+
+document.querySelectorAll('.chips').forEach(group=>{
+  const key = group.dataset.group;
+  group.addEventListener('click', e=>{
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    group.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    state[key] = chip.dataset.val;
+    render();
+  });
+});
+render();
+
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!rm && 'IntersectionObserver' in window){
+  const io = new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show'); io.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+} else {
+  document.querySelectorAll('.rv').forEach(el=>el.classList.add('show'));
+}
+</script>
+</body>
+</html>
