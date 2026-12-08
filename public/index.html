@@ -75,7 +75,7 @@ nav .links{display:flex;gap:26px;margin-left:auto;font-size:15px}nav .links a{te
 </style>
 <header class="hero">
  <div class="wrap">
-  <nav><a class="logo" href="#"><i>АК</i>Амир Кауысбеков</a><div class="links"><a href="#work">Работы</a><a href="#price">Цены</a><a href="#bots">Боты</a><a href="#seo">SEO и GEO</a><a href="#custom">Своя задача</a><a href="#contact">Контакты</a></div><a class="btn b-w" href="#contact" style="min-height:44px">Связаться</a></nav>
+  <nav><a class="logo" href="#"><i>АК</i>Амир Кауысбеков</a><div class="links"><a href="#work">Работы</a><a href="#price">Цены</a><a href="#bots">Боты</a><a href="#crm">CRM</a><a href="#seo">SEO и GEO</a><a href="#custom">Своя задача</a><a href="#contact">Контакты</a></div><a class="btn b-w" href="#contact" style="min-height:44px">Связаться</a></nav>
   <div class="hg">
    <div>
     <h1>Сайты и боты, которые приводят заявки в ваш Telegram</h1>
@@ -309,6 +309,81 @@ summary::after{content:"+";font-size:22px;line-height:1;color:var(--co);transiti
 details[open] summary::after{transform:rotate(45deg)}
 details p{margin:0 0 20px;color:var(--mute);max-width:46em}
 </style>
+<section class="band crm" id="crm">
+ <div class="wrap">
+  <h2>CRM под ваш бизнес, а не таблица на всех</h2>
+  <p class="sub">Заявки из сайта, Telegram и Instagram попадают в одно место. Этапы, поля, напоминания и отчёты настраиваю под то, как работаете именно вы. Выберите бизнес и посмотрите, как может выглядеть ваша доска.</p>
+  <div class="cr-tabs" role="tablist" id="crTabs"></div>
+  <div class="cr-board" id="crBoard" aria-live="polite"></div>
+  <div class="cr-grid">
+   <div><b>Ваши этапы</b><p>«Забрали ковёр → в цеху → сушка → доставка» или «Запись → осмотр → в работе → готово». Названия и порядок решаете вы.</p></div>
+   <div><b>Ваши поля</b><p>Размер ковра, марка машины, мастер, филиал, адрес забора. Ровно то, что нужно вашим людям, без лишнего.</p></div>
+   <div><b>Напоминания</b><p>Клиенту — накануне визита и когда пора повторить услугу. Сотруднику — если заявка висит без ответа.</p></div>
+   <div><b>Отчёты</b><p>Сколько заявок пришло, откуда, сколько стали заказами и на какую сумму. По дням, мастерам и филиалам.</p></div>
+  </div>
+  <p class="note">Данные на доске — пример. Подключаю к сайту, Telegram-боту и оплате Click / Payme. Работает в браузере и на телефоне, доступ по ролям: владелец, администратор, мастер. Цену назову после короткого разговора: она зависит от числа этапов и подключений.</p>
+  <a class="cr-cta" href="#custom">Описать мой процесс</a>
+ </div>
+</section>
+<style>
+.crm{background:var(--bg)}
+.cr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:40px 0 18px}
+.cr-tabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer;transition:background .25s,color .25s}
+.cr-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cr-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;background:var(--zone);border-radius:24px;padding:14px;min-height:250px}
+.cr-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cr-col h4{margin:4px 4px 6px;font-size:13px;font-weight:500;color:var(--mute);display:flex;justify-content:space-between}
+.cr-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.4;animation:in .5s var(--e) both}
+.cr-card b{display:block;font-weight:500;font-size:14px}
+.cr-card small{display:block;color:var(--mute);margin-top:2px}
+.cr-card .crt{display:inline-block;margin-top:6px;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--zone);color:var(--mute)}
+.cr-card .crt.hot{background:#ffe8cc;color:#8a4b00}
+:root[data-theme=dark] .cr-card .crt.hot{background:#3a2a12;color:#ffc77a}
+.cr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:44px}
+.cr-grid b{display:block;font-weight:500;font-size:19px;letter-spacing:-.01em;margin-bottom:6px}
+.cr-grid p{margin:0;color:var(--mute);font-size:15px}
+.cr-cta{display:inline-block;margin-top:26px;background:var(--co);color:#fff;text-decoration:none;border-radius:999px;padding:13px 22px;font-weight:500}
+.cr-cta:hover{background:var(--co2)}
+@media (max-width:900px){.cr-board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(220px,78%);overflow-x:auto;scroll-snap-type:x mandatory}.cr-col{scroll-snap-align:start}.cr-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.cr-grid{grid-template-columns:1fr}}
+</style>
+<script>
+{
+const D=[
+ {t:'Стирка ковров',cols:['Заявка','Забрали','В цеху','Сушка','Доставка'],cards:[
+  [['Ковёр 2×3, шерсть','Юнусабад · забор сегодня 18:00','с сайта','hot'],['Дорожка 1×5','Чиланзар · ждёт звонка','Instagram']],
+  [['Ковёр 3×4, вискоза','Сергели · забрал Азиз','Telegram']],
+  [['2 ковра, синтетика','мойка в 2 этапа','с сайта'],['Ковёр 2,5×3,5','пятна от кошки','звонок']],
+  [['Ковёр 3×5, шерсть','готов завтра','Telegram']],
+  [['Ковёр 2×3','Мирзо-Улугбек · 15:00','оплачен Payme']]]},
+ {t:'Детейлинг',cols:['Запись','Осмотр','В работе','Готово','Отзыв'],cards:[
+  [['Cobalt · тонировка','завтра 11:00','с сайта','hot'],['Tracker · полировка','ждёт время','Instagram']],
+  [['Malibu · бронеплёнка','мастер Шохрух','звонок']],
+  [['Gentra · би-LED','2 часа до готовности','Telegram'],['K5 · химчистка','мастер Алишер','с сайта']],
+  [['Chevrolet Onix · керамика','клиенту отправлено фото','Telegram']],
+  [['Captiva · тонировка','отзыв через 2 дня','бот напомнит']]]},
+ {t:'Салон красоты',cols:['Запись','Подтвердили','В кресле','Оплачено','Вернуть'],cards:[
+  [['Окрашивание','пт 14:00 · мастер Дилноза','с сайта','hot'],['Маникюр','сб 10:30','Instagram']],
+  [['Стрижка + укладка','чт 16:00 · напомнили','бот']],
+  [['Брови + ресницы','до 13:20','Telegram']],
+  [['Маникюр + покрытие','Click','с сайта']],
+  [['Окрашивание','6 недель назад','бот предложит запись']]]},
+ {t:'Химчистка одежды',cols:['Заявка','Курьер','В чистке','Готово','Доставка'],cards:[
+  [['Пуховик + 2 рубашки','Аккурган · 17:00','с сайта','hot']],
+  [['Пальто','курьер выехал','Telegram'],['Одеяло 2-сп.','забор утром','звонок']],
+  [['Костюм','сложное пятно','с сайта'],['Шторы 4 кг','стирка','Instagram']],
+  [['Куртка зимняя','ждёт доставки','Telegram']],
+  [['Плед + подушки','Беруни · 19:00','оплачен Click']]]}
+];
+const T=document.getElementById('crTabs'),B=document.getElementById('crBoard');let cur=0;
+T.innerHTML=D.map((d,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-i="${i}">${d.t}</button>`).join('');
+function show(i){cur=i;const d=D[i];T.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+ B.innerHTML=d.cols.map((c,k)=>`<div class="cr-col"><h4><span>${c}</span><span>${d.cards[k].length}</span></h4>${d.cards[k].map((x,n)=>`<div class="cr-card" style="animation-delay:${(k*2+n)*60}ms"><b>${x[0]}</b><small>${x[1]}</small><span class="crt ${x[3]||''}">${x[2]}</span></div>`).join('')}</div>`).join('');}
+T.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+show(0);
+}
+</script>
+
 <section class="band" id="how">
  <div class="wrap">
   <h2>Как работаю</h2>
