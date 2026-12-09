@@ -174,7 +174,7 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 <section class="view on" id="board">
   <div class="head">
     <div><h2>Все заказы на одной доске</h2>
-    <p class="sub">Заявки из бота, сайта и звонков падают сюда сами. Нажмите на заказ, чтобы открыть карточку, или «Дальше», чтобы перевести на следующий этап: клиент получит сообщение от бота.</p></div>
+    <p class="sub">Заявки из бота, сайта и звонков падают сюда сами. Нажмите на любой заказ, чтобы открыть карточку, или «Дальше», чтобы перевести на следующий этап: клиент получит сообщение от бота.</p></div>
     <button class="btn ghost sm" id="newOrder">+ Заказ по звонку</button>
   </div>
   <div class="board" id="cols"></div>
@@ -183,7 +183,7 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 <!-- ORDER -->
 <section class="view" id="order">
   <div class="head">
-    <div><h2 id="oTitle">Заказ А-1043</h2>
+    <div><h2 id="oTitle">Заказ</h2>
     <p class="sub">Каждый ковёр получает бирку с QR-кодом при заборе. Так ковры не путаются на складе, а любой сотрудник видит историю и фото по одному сканированию.</p></div>
     <button class="btn" id="nextStage">Перевести на следующий этап</button>
   </div>
@@ -203,24 +203,14 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
       </div>
       <div class="panel">
         <h3>Фото: защита от претензий</h3>
-        <div class="photos">
-          <div class="ph before"><i>При заборе · 09:42</i></div>
-          <div class="ph after"><i>После стирки · фото для клиента</i></div>
-        </div>
-        <p class="fine">Водитель фотографирует ковёр при заборе прямо из своего экрана. Если клиент скажет «это пятно было не тут», фото с датой и временем уже в заказе.</p>
+        <div id="photos"></div>
+        <p class="fine" id="phNote">Водитель фотографирует ковёр при заборе прямо из своего экрана. Если клиент скажет «это пятно было не тут», фото с датой и временем уже в заказе.</p>
       </div>
     </div>
     <div>
       <div class="panel">
         <h3>Клиент</h3>
-        <dl class="kv">
-          <dt>Имя</dt><dd>Мадина</dd>
-          <dt>Телефон</dt><dd>+998 90 ••• •• 17</dd>
-          <dt>Адрес</dt><dd>Яшнабад, ул. Тузель, 12, кв. 40, 3 этаж</dd>
-          <dt>Откуда</dt><dd><span class="pill bot">Telegram-бот</span> <span class="pill first">1-й заказ</span></dd>
-          <dt>Особое</dt><dd>Есть кошка, просила стирку без резкого запаха</dd>
-          <dt>Водитель</dt><dd>Бахтиёр · забор сегодня 10:00–12:00</dd>
-        </dl>
+        <dl class="kv" id="client"></dl>
       </div>
       <div class="panel">
         <h3>История заказа</h3>
@@ -312,17 +302,29 @@ const fmt = n => n.toLocaleString('ru-RU').replace(/,/g,' ') + ' сум';
 const $ = s => document.querySelector(s);
 const toast = t => { const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2600); };
 
+const R=(mat,w,l,note,cw,cl)=>({mat,w,l,note,claimed:(cw||w)*(cl||l)/10000});
 const orders = [
-  {id:'А-1051',c:'Шахзод',src:'bot',first:true,st:0,area:'Сергели',rugs:2,sum:264000,when:'сегодня 22:14'},
-  {id:'А-1050',c:'Ольга',src:'site',st:0,area:'Мирабад',rugs:1,sum:225000,when:'сегодня 20:40'},
-  {id:'А-1049',c:'Нигора',src:'call',st:1,area:'Бектемир',rugs:3,sum:318000,when:'забор 14:00'},
-  {id:'А-1043',c:'Мадина',src:'bot',first:true,st:3,area:'Яшнабад',rugs:2,sum:0,alert:true,when:'ждём ответа'},
-  {id:'А-1041',c:'Рустам',src:'bot',st:4,area:'Чиланзар',rugs:1,sum:225000,when:'в стирке'},
-  {id:'А-1039',c:'Камола',src:'site',st:5,area:'Юнусабад',rugs:2,sum:276000,when:'сушка, 2-й день'},
-  {id:'А-1037',c:'Дилшод',src:'call',st:6,area:'Мирзо-Улугбек',rugs:4,sum:342000,when:'готово'},
-  {id:'А-1035',c:'Анна',src:'bot',st:7,area:'Яккасарай',rugs:1,sum:225000,when:'в пути'}
+  {id:'А-1051',c:'Шахзод',src:'bot',first:true,st:0,area:'Сергели',addr:'Сергели, 7-й квартал, д. 3, кв. 18',ph:'93',tail:'52',note:'Просил забрать вечером после 18:00',drv:'Бахтиёр · забор сегодня 18:00–19:00',when:'сегодня 22:14',
+    rugs:[R('synthetic',300,400,'В гостиную'),R('wool',200,300,'В спальню')],hist:[['22:14','Заявка из Telegram-бота, 2 ковра, фото приложены']]},
+  {id:'А-1050',c:'Ольга',src:'site',st:0,area:'Мирабад',addr:'Мирабад, ул. Нукус, 40, кв. 7',ph:'90',tail:'08',note:'—',drv:'не назначен',when:'сегодня 20:40',
+    rugs:[R('synthetic',250,350,'Светлый, пятна от кофе')],hist:[['20:40','Заявка с сайта через калькулятор']]},
+  {id:'А-1049',c:'Нигора',src:'call',st:1,area:'Бектемир',addr:'Бектемир, ул. Ахиллес, 8',ph:'97',tail:'64',note:'Домофон не работает, позвонить у подъезда',drv:'Бахтиёр · забор сегодня 14:00–15:00',when:'забор 14:00',
+    rugs:[R('wool',300,400,'Зал'),R('wool',200,300,'Спальня'),R('viscose',200,300,'Вискоза, блестящий ворс')],hist:[['09:15','Водитель назначен: Бахтиёр, 14:00–15:00'],['09:02','Заказ по звонку, менеджер Дилноза']]},
+  {id:'А-1043',c:'Мадина',src:'bot',first:true,st:3,area:'Яшнабад',addr:'Яшнабад, ул. Тузель, 12, кв. 40, 3 этаж',ph:'90',tail:'17',note:'Есть кошка, просила стирку без резкого запаха',drv:'Бахтиёр · забрал сегодня в 09:42',when:'ждём ответа',
+    rugs:[R('wool',320,400,'Шерсть, ручная работа, бахрома',300,400),R('synthetic',300,400,'В зал, пятна от сока')],hist:[['11:05','Приёмка: ковры замерены, бирки А-1043-1, А-1043-2'],['09:42','Водитель Бахтиёр забрал 2 ковра, 2 фото'],['22:31','Заявка из Telegram-бота, примерная цена 252 000 сум']]},
+  {id:'А-1041',c:'Рустам',src:'bot',st:4,area:'Чиланзар',addr:'Чиланзар, 9-й квартал, д. 14, кв. 33',ph:'99',tail:'41',note:'Старое пятно от вина в центре',drv:'Жасур · забрал вчера',when:'в стирке',
+    rugs:[R('viscose',300,500,'Вискоза, пятно от вина')],hist:[['10:30','Ковёр в стирке'],['вчера','Приёмка и замер, площадь совпала'],['вчера','Водитель Жасур забрал 1 ковёр, 1 фото']]},
+  {id:'А-1039',c:'Камола',src:'site',st:5,area:'Юнусабад',addr:'Юнусабад, 4-й квартал, д. 22, кв. 5',ph:'90',tail:'93',note:'Двое детей, нужна стирка без резкой химии',drv:'Жасур · забрал 3 дня назад',when:'сушка, 2-й день',
+    rugs:[R('synthetic',300,400,'Детская'),R('synthetic',200,300,'Прихожая')],hist:[['вчера','Ковры на сушке'],['2 дня назад','Стирка завершена'],['3 дня назад','Забрали 2 ковра, 2 фото']]},
+  {id:'А-1037',c:'Дилшод',src:'call',st:6,area:'Мирзо-Улугбек',addr:'Мирзо-Улугбек, массив Кара-Су 4, д. 21',ph:'94',tail:'70',note:'Оплачено картой заранее',drv:'Бахтиёр · доставка сегодня 16:00–17:00',when:'готово',
+    rugs:[R('synthetic',300,400,'Зал'),R('synthetic',200,300,'Спальня'),R('wool',250,350,'Кабинет'),R('synthetic',80,500,'Дорожка в коридор')],hist:[['08:50','Ковры готовы, клиент выбрал доставку 16:00–17:00'],['вчера','Сушка завершена'],['4 дня назад','Забрали 4 ковра, 4 фото']]},
+  {id:'А-1035',c:'Анна',src:'bot',st:7,area:'Яккасарай',addr:'Яккасарай, ул. Шота Руставели, 55, кв. 12',ph:'90',tail:'26',note:'Оплата наличными при доставке',drv:'Бахтиёр · в пути, 12:30–13:30',when:'в пути',
+    rugs:[R('wool',300,400,'Шерсть, бахрома')],hist:[['12:05','Водитель выехал, клиенту ушло сообщение'],['вчера','Ковёр готов'],['5 дней назад','Забрали 1 ковёр, 1 фото']]}
 ];
-const SRC = {bot:['bot','Бот'],site:['site','Сайт'],call:['call','Звонок']};
+orders.forEach(o=>{o.alert=o.id==='А-1043'; o.approved=false; o.rugs.forEach((r,i)=>r.tag=`${o.id}-${i+1}`);});
+const SRC = {bot:['bot','Бот','Telegram-бот'],site:['site','Сайт','Сайт'],call:['call','Звонок','Звонок']};
+const calc = o => { let total=0, claimed=0, real=0, claimedRaw=0; o.rugs.forEach(r=>{const a=r.w*r.l/10000; total+=a*RATES[r.mat]; real+=a; claimed+=r.claimed; claimedRaw+=r.claimed*RATES[r.mat];}); return {total:Math.round(total),claimed,real,claimedRaw,due:pay(total),wasDue:pay(claimedRaw)}; };
+let cur = orders.find(o=>o.id==='А-1043');
 
 function board(){
   const wrap=$('#cols'); wrap.innerHTML='';
@@ -331,55 +333,67 @@ function board(){
     const col=document.createElement('div'); col.className='col';
     col.innerHTML=`<h3>${name}<b>${list.length}</b></h3>`;
     list.forEach(o=>{
-      const b=document.createElement('div'); b.className='card'+(o.alert?' alert':'');
+      const b=document.createElement('div'); b.className='card'+(o.alert?' alert':''); b.dataset.open=o.id; b.style.cursor='pointer';
       const s=SRC[o.src];
       b.innerHTML=`<div class="n">${o.id} · ${o.when}</div><div class="c">${o.c}</div>
         <div class="meta"><span class="pill ${s[0]}">${s[1]}</span>${o.first?'<span class="pill first">1-й заказ</span>':''}${o.alert?'<span class="pill" style="background:var(--peach);color:var(--dawn-2)">Новая площадь</span>':''}</div>
-        <div class="row"><span>${o.area} · ${o.rugs} ков.</span><b>${o.sum?fmt(o.sum):'после замера'}</b></div>
+        <div class="row"><span>${o.area} · ${o.rugs.length} ков.</span><b>${fmt(calc(o).due)}</b></div>
         <div style="display:flex;gap:6px;margin-top:10px"><button class="btn ghost sm" data-open="${o.id}">Открыть</button>${i<STAGES.length-1?`<button class="btn sm" data-next="${o.id}">Дальше</button>`:''}</div>`;
       col.appendChild(b);
     });
     wrap.appendChild(col);
   });
 }
+function advance(o){
+  if(o.st>=STAGES.length-1) return;
+  const c=calc(o);
+  if(o.st===3 && Math.abs(c.real-c.claimed)>0.05 && c.due!==c.wasDue && !o.approved){ cur=o; show('order'); toast('Сначала согласуйте новую сумму с клиентом'); return false; }
+  o.st++; o.alert=false; o.when=STAGES[o.st].toLowerCase();
+  o.hist.unshift(['сейчас',`Этап «${STAGES[o.st]}». Бот: ${BOTMSG[o.st]||''}`]);
+  toast(`${o.id}: «${STAGES[o.st]}». Бот написал клиенту: ${BOTMSG[o.st]||''}`); return true;
+}
 $('#cols').addEventListener('click',e=>{
-  const n=e.target.closest('[data-next]'), op=e.target.closest('[data-open]');
-  if(n){const o=orders.find(x=>x.id===n.dataset.next); o.st++; o.alert=false; board(); toast(`${o.id}: «${STAGES[o.st]}». Бот написал клиенту: ${BOTMSG[o.st]||''}`);}
-  if(op){ if(op.dataset.open==='А-1043') show('order'); else toast('В демо подробно открыта карточка А-1043 (Мадина)'); }
+  const n=e.target.closest('[data-next]');
+  if(n){ advance(orders.find(x=>x.id===n.dataset.next)); board(); return; }
+  const op=e.target.closest('[data-open]');
+  if(op){ cur=orders.find(x=>x.id===op.dataset.open); renderOrder(); show('order'); }
 });
-$('#newOrder').addEventListener('click',()=>{orders.unshift({id:'А-1052',c:'Новый клиент',src:'call',st:0,area:'Бектемир',rugs:1,sum:0,when:'только что'}); board(); toast('Заказ создан. Номер и бирки присвоены автоматически.');});
+let newN=1052;
+$('#newOrder').addEventListener('click',()=>{const id='А-'+(newN++); const o={id,c:'Новый клиент',src:'call',st:0,area:'Бектемир',addr:'уточнить у клиента',ph:'90',tail:'••',note:'—',drv:'не назначен',when:'только что',rugs:[R('synthetic',200,300,'Размер со слов клиента')],hist:[['сейчас','Заказ по звонку, менеджер Дилноза']],alert:false,approved:false}; o.rugs[0].tag=id+'-1'; orders.unshift(o); board(); toast(`Заказ ${id} создан. Откройте его, чтобы заполнить.`);});
 
 /* order */
-const rugs=[
-  {tag:'А-1043-1',mat:'wool',w:320,l:400,claimed:12,note:'Шерсть, ручная работа, бахрома'},
-  {tag:'А-1043-2',mat:'synthetic',w:300,l:400,claimed:12,note:'В зал, пятна от сока'}
-];
-let oStage=3, approved=false;
-const hist=[['09:42','Водитель Бахтиёр забрал 2 ковра, 2 фото'],['11:05','Приёмка: ковры замерены, бирки А-1043-1, А-1043-2'],['22:31','Заявка из Telegram-бота, примерная цена 252 000 сум']];
 function qr(seed){let s='';let x=seed;for(let r=0;r<7;r++)for(let c=0;c<7;c++){x=(x*9301+49297)%233280;const corner=(r<2&&c<2)||(r<2&&c>4)||(r>4&&c<2);if(corner||x%3===0)s+=`<rect x="${c*6}" y="${r*6}" width="6" height="6"/>`;}return `<svg viewBox="0 0 42 42" fill="currentColor" aria-hidden="true">${s}</svg>`;}
+const m2 = n => n.toFixed(2).replace('.',',');
 function renderOrder(){
-  $('#oSteps').innerHTML=STAGES.map((s,i)=>`<span class="${i<oStage?'done':i===oStage?'now':''}">${s}</span>`).join('');
-  let total=0, claimed=0, real=0, claimedRaw=0;
-  $('#rugs').innerHTML=rugs.map((r,i)=>{const a=r.w*r.l/10000; const sum=Math.round(a*RATES[r.mat]); total+=sum; claimed+=r.claimed; claimedRaw+=r.claimed*RATES[r.mat]; real+=a;
-    return `<div class="rug"><div class="tag">${qr(i*17+5)}<div>${r.tag}</div></div>
-      <div><div class="t">${MAT[r.mat]} · ${a.toFixed(2).replace('.',',')} м²</div><div class="d">${r.note} · по заявке ${String(r.claimed).replace('.',',')} м²</div>
+  const o=cur, c=calc(o), s=SRC[o.src];
+  $('#oTitle').textContent=`Заказ ${o.id} · ${o.c}`;
+  $('#oSteps').innerHTML=STAGES.map((x,i)=>`<span class="${i<o.st?'done':i===o.st?'now':''}">${x}</span>`).join('');
+  $('#nextStage').hidden = o.st>=STAGES.length-1;
+  const measured=o.st>=2;
+  $('#rugs').innerHTML=o.rugs.map((r,i)=>{const a=r.w*r.l/10000; const sum=Math.round(a*RATES[r.mat]);
+    return `<div class="rug"><div class="tag">${qr(i*17+o.id.charCodeAt(5)*3)}<div>${r.tag}</div></div>
+      <div><div class="t">${MAT[r.mat]} · ${m2(a)} м²</div><div class="d">${r.note} · ${measured?'по заявке '+m2(r.claimed)+' м²':'размер со слов клиента, замер при приёмке'}</div>
       <div class="inputs"><label>Ширина, см<input type="number" min="30" max="1000" value="${r.w}" data-i="${i}" data-k="w"></label><label>Длина, см<input type="number" min="30" max="1500" value="${r.l}" data-i="${i}" data-k="l"></label>
       <label>Материал<select data-i="${i}" data-k="mat">${Object.keys(MAT).map(m=>`<option value="${m}" ${m===r.mat?'selected':''}>${MAT[m]}</option>`).join('')}</select></label></div></div>
       <div class="s">${fmt(sum)}<div class="d" style="font-weight:400">${fmt(RATES[r.mat]).replace(' сум','')} за м²</div></div></div>`;}).join('');
-  const due=pay(total), wasDue=pay(claimedRaw);
-  $('#oTotal').textContent=fmt(due);
-  $('#minNote').textContent = total<MIN ? `По площади ${fmt(total)}. Минимальный заказ ${fmt(MIN)}, поэтому к оплате ${fmt(MIN)}.` : `По площади ${fmt(total)}. Минимальный заказ ${fmt(MIN)} уже перекрыт.`;
-  const diff=Math.abs(real-claimed)>0.05, priceChanged=due!==wasDue;
-  $('#reprice').classList.toggle('on',diff&&priceChanged&&!approved);
-  $('#approved').classList.toggle('on',approved||(diff&&!priceChanged));
-  $('#approved').textContent = approved ? 'Клиент подтвердил новую сумму в боте. Можно стирать.' : 'Площадь изменилась, но сумма та же: действует минимальный заказ. Согласовывать не нужно.';
-  $('#repriceTxt').textContent=`По заявке ${claimed.toFixed(2).replace('.',',')} м² (${fmt(wasDue)}), по замеру ${real.toFixed(2).replace('.',',')} м². Новая сумма ${fmt(due)}.`;
-  $('#hist').innerHTML=hist.map(h=>`<li><time>${h[0]}</time><span>${h[1]}</span></li>`).join('');
-  const o=orders.find(x=>x.id==='А-1043'); o.sum=due;
+  $('#oTotal').textContent=fmt(c.due);
+  $('#minNote').textContent = c.total<MIN ? `По площади ${fmt(c.total)}. Минимальный заказ ${fmt(MIN)}, поэтому к оплате ${fmt(MIN)}.` : `По площади ${fmt(c.total)}. Минимальный заказ ${fmt(MIN)} уже перекрыт.`;
+  const diff=measured&&Math.abs(c.real-c.claimed)>0.05, priceChanged=c.due!==c.wasDue;
+  $('#reprice').classList.toggle('on',diff&&priceChanged&&!o.approved);
+  $('#approved').classList.toggle('on',o.approved||(diff&&!priceChanged));
+  $('#approved').textContent = o.approved ? 'Клиент подтвердил новую сумму в боте. Можно стирать.' : 'Площадь изменилась, но сумма та же: действует минимальный заказ. Согласовывать не нужно.';
+  $('#repriceTxt').textContent=`По заявке ${m2(c.claimed)} м² (${fmt(c.wasDue)}), по замеру ${m2(c.real)} м². Новая сумма ${fmt(c.due)}.`;
+  $('#client').innerHTML=`<dt>Имя</dt><dd>${o.c}</dd><dt>Телефон</dt><dd>+998 ${o.ph} ••• •• ${o.tail}</dd><dt>Адрес</dt><dd>${o.addr}</dd>
+    <dt>Откуда</dt><dd><span class="pill ${s[0]}">${s[2]}</span>${o.first?' <span class="pill first">1-й заказ</span>':''}</dd><dt>Особое</dt><dd>${o.note}</dd><dt>Водитель</dt><dd>${o.drv}</dd>`;
+  $('#photos').innerHTML = o.st<2 ? '<p class="fine" style="margin:0">Фото появятся, когда водитель заберёт ковры: он снимает каждый ковёр прямо из своего экрана.</p>'
+    : `<div class="photos"><div class="ph before"><i>При заборе</i></div>${o.st>=4?'<div class="ph after"><i>После стирки · фото для клиента</i></div>':'<div class="ph" style="background:var(--soft);display:grid;place-items:center;color:var(--gray);font-size:13px;text-align:center;padding:10px">Фото «после» добавят после стирки</div>'}</div>`;
+  $('#phNote').hidden = o.st<2;
+  $('#hist').innerHTML=o.hist.map(h=>`<li><time>${h[0]}</time><span>${h[1]}</span></li>`).join('');
 }
-$('#rugs').addEventListener('change',e=>{const t=e.target; if(!t.dataset.k)return; const r=rugs[t.dataset.i]; r[t.dataset.k]=t.dataset.k==='mat'?t.value:Math.max(30,+t.value||30); approved=false; renderOrder(); board();});
-$('#sendApprove').addEventListener('click',()=>{hist.unshift(['11:20','Отправлено клиенту на согласование']); toast('Бот отправил Мадине новую сумму с кнопкой «Согласна»'); setTimeout(()=>{approved=true; hist.unshift(['11:24','Клиент нажал «Согласна» в боте']); const o=orders.find(x=>x.id==='А-1043'); o.alert=false; o.when='согласовано'; renderOrder(); board();},1400);});
-$('#nextStage').addEventListener('click',()=>{ if(oStage===3&&!approved&&$('#reprice').classList.contains('on')){toast('Сначала согласуйте новую сумму с клиентом');return;} if(oStage<STAGES.length-1){oStage++; const o=orders.find(x=>x.id==='А-1043'); o.st=oStage; hist.unshift(['сейчас',`Этап «${STAGES[oStage]}». Бот: ${BOTMSG[oStage]||''}`]); renderOrder(); board(); toast(`Клиенту ушло: ${BOTMSG[oStage]||STAGES[oStage]}`);} });
+$('#rugs').addEventListener('change',e=>{const t=e.target; if(!t.dataset.k)return; const r=cur.rugs[t.dataset.i]; r[t.dataset.k]=t.dataset.k==='mat'?t.value:Math.max(30,+t.value||30); if(cur.st<2) r.claimed=r.w*r.l/10000; cur.approved=false; const c=calc(cur); cur.alert=cur.st>=2&&cur.st<=3&&c.due!==c.wasDue; renderOrder(); board();});
+$('#sendApprove').addEventListener('click',()=>{const o=cur; o.hist.unshift(['сейчас','Новая сумма отправлена клиенту на согласование']); toast(`Бот отправил клиенту (${o.c}) новую сумму с кнопкой «Согласен»`); setTimeout(()=>{o.approved=true; o.alert=false; o.when='согласовано'; o.hist.unshift(['сейчас','Клиент нажал «Согласен» в боте']); if(cur===o) renderOrder(); board();},1400);});
+$('#nextStage').addEventListener('click',()=>{ if(advance(cur)!==false){ renderOrder(); board(); } });
+
 
 /* driver */
 const stops=[
