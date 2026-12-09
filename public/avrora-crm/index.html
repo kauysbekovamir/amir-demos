@@ -153,7 +153,7 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 </style>
 </head>
 <body>
-<div class="demo">Демо-версия CRM для Avrora. Данные условные, цены примерные: подставим ваш прайс.</div>
+<div class="demo">Демо-версия CRM для Avrora. Данные условные, цены за м² примерные. Минимальный заказ 225 000 сум.</div>
 <header>
   <div class="bar">
     <div class="logo">Avrora <span>CRM</span></div>
@@ -193,7 +193,8 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
       <div class="panel">
         <h3>Ковры в заказе</h3>
         <div id="rugs"></div>
-        <div class="total"><span>Итого</span><span id="oTotal">0 сум</span></div>
+        <div class="total"><span>К оплате</span><span id="oTotal">0 сум</span></div>
+        <p class="fine" id="minNote"></p>
         <div class="notice warn" id="reprice">
           <b>Площадь после замера отличается от заявки.</b> <span id="repriceTxt"></span>
           <br><button class="btn sm" id="sendApprove">Отправить клиенту на согласование</button>
@@ -267,7 +268,8 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
       <ul>
         <li>Заявка: размер, тип ковра, фото, адрес, удобное время</li>
         <li>Цена сразу, «примерно, мастер подтвердит после замера»</li>
-        <li>Если площадь изменилась — кнопка «Согласен» прямо в чате</li>
+        <li>Минимальный заказ 225 000 сум: бот сам предложит добавить ковры в эту сумму</li>
+        <li>Если после замера сумма выросла — кнопка «Согласен» прямо в чате</li>
         <li>«Забрали», «Стираем», «Готово», «Водитель выехал»</li>
         <li>После доставки — просьба оставить отзыв на картах</li>
       </ul>
@@ -293,6 +295,8 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 <script>
 (() => {
 const RATES = {synthetic:13000, wool:8000, viscose:12000};
+const MIN = 225000; // минимальный заказ Avrora
+const pay = raw => Math.max(MIN, Math.round(raw));
 const MAT = {synthetic:'Синтетика', wool:'Шерсть', viscose:'Вискоза'};
 const STAGES = ['Новая заявка','Забор назначен','Приёмка и замер','Согласование','Стирка','Сушка','Готово','Доставка'];
 const BOTMSG = {
@@ -309,14 +313,14 @@ const $ = s => document.querySelector(s);
 const toast = t => { const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2600); };
 
 const orders = [
-  {id:'А-1051',c:'Шахзод',src:'bot',first:true,st:0,area:'Сергели',rugs:2,sum:156000,when:'сегодня 22:14'},
-  {id:'А-1050',c:'Ольга',src:'site',st:0,area:'Мирабад',rugs:1,sum:96000,when:'сегодня 20:40'},
-  {id:'А-1049',c:'Нигора',src:'call',st:1,area:'Бектемир',rugs:3,sum:213000,when:'забор 14:00'},
+  {id:'А-1051',c:'Шахзод',src:'bot',first:true,st:0,area:'Сергели',rugs:2,sum:264000,when:'сегодня 22:14'},
+  {id:'А-1050',c:'Ольга',src:'site',st:0,area:'Мирабад',rugs:1,sum:225000,when:'сегодня 20:40'},
+  {id:'А-1049',c:'Нигора',src:'call',st:1,area:'Бектемир',rugs:3,sum:318000,when:'забор 14:00'},
   {id:'А-1043',c:'Мадина',src:'bot',first:true,st:3,area:'Яшнабад',rugs:2,sum:0,alert:true,when:'ждём ответа'},
-  {id:'А-1041',c:'Рустам',src:'bot',st:4,area:'Чиланзар',rugs:1,sum:144000,when:'в стирке'},
-  {id:'А-1039',c:'Камола',src:'site',st:5,area:'Юнусабад',rugs:2,sum:188000,when:'сушка, 2-й день'},
+  {id:'А-1041',c:'Рустам',src:'bot',st:4,area:'Чиланзар',rugs:1,sum:225000,when:'в стирке'},
+  {id:'А-1039',c:'Камола',src:'site',st:5,area:'Юнусабад',rugs:2,sum:276000,when:'сушка, 2-й день'},
   {id:'А-1037',c:'Дилшод',src:'call',st:6,area:'Мирзо-Улугбек',rugs:4,sum:342000,when:'готово'},
-  {id:'А-1035',c:'Анна',src:'bot',st:7,area:'Яккасарай',rugs:1,sum:120000,when:'в пути'}
+  {id:'А-1035',c:'Анна',src:'bot',st:7,area:'Яккасарай',rugs:1,sum:225000,when:'в пути'}
 ];
 const SRC = {bot:['bot','Бот'],site:['site','Сайт'],call:['call','Звонок']};
 
@@ -347,37 +351,40 @@ $('#newOrder').addEventListener('click',()=>{orders.unshift({id:'А-1052',c:'Н�
 
 /* order */
 const rugs=[
-  {tag:'А-1043-1',mat:'wool',w:220,l:300,claimed:6.0,note:'Шерсть, ручная работа, бахрома'},
-  {tag:'А-1043-2',mat:'synthetic',w:150,l:230,claimed:3.45,note:'Детская, пятна от сока'}
+  {tag:'А-1043-1',mat:'wool',w:320,l:400,claimed:12,note:'Шерсть, ручная работа, бахрома'},
+  {tag:'А-1043-2',mat:'synthetic',w:300,l:400,claimed:12,note:'В зал, пятна от сока'}
 ];
 let oStage=3, approved=false;
-const hist=[['09:42','Водитель Бахтиёр забрал 2 ковра, 2 фото'],['11:05','Приёмка: ковры замерены, бирки А-1043-1, А-1043-2'],['22:31','Заявка из Telegram-бота, примерная цена 92 850 сум']];
+const hist=[['09:42','Водитель Бахтиёр забрал 2 ковра, 2 фото'],['11:05','Приёмка: ковры замерены, бирки А-1043-1, А-1043-2'],['22:31','Заявка из Telegram-бота, примерная цена 252 000 сум']];
 function qr(seed){let s='';let x=seed;for(let r=0;r<7;r++)for(let c=0;c<7;c++){x=(x*9301+49297)%233280;const corner=(r<2&&c<2)||(r<2&&c>4)||(r>4&&c<2);if(corner||x%3===0)s+=`<rect x="${c*6}" y="${r*6}" width="6" height="6"/>`;}return `<svg viewBox="0 0 42 42" fill="currentColor" aria-hidden="true">${s}</svg>`;}
 function renderOrder(){
   $('#oSteps').innerHTML=STAGES.map((s,i)=>`<span class="${i<oStage?'done':i===oStage?'now':''}">${s}</span>`).join('');
-  let total=0, claimed=0, real=0;
-  $('#rugs').innerHTML=rugs.map((r,i)=>{const a=r.w*r.l/10000; const sum=Math.round(a*RATES[r.mat]); total+=sum; claimed+=r.claimed; real+=a;
+  let total=0, claimed=0, real=0, claimedRaw=0;
+  $('#rugs').innerHTML=rugs.map((r,i)=>{const a=r.w*r.l/10000; const sum=Math.round(a*RATES[r.mat]); total+=sum; claimed+=r.claimed; claimedRaw+=r.claimed*RATES[r.mat]; real+=a;
     return `<div class="rug"><div class="tag">${qr(i*17+5)}<div>${r.tag}</div></div>
       <div><div class="t">${MAT[r.mat]} · ${a.toFixed(2).replace('.',',')} м²</div><div class="d">${r.note} · по заявке ${String(r.claimed).replace('.',',')} м²</div>
       <div class="inputs"><label>Ширина, см<input type="number" min="30" max="1000" value="${r.w}" data-i="${i}" data-k="w"></label><label>Длина, см<input type="number" min="30" max="1500" value="${r.l}" data-i="${i}" data-k="l"></label>
       <label>Материал<select data-i="${i}" data-k="mat">${Object.keys(MAT).map(m=>`<option value="${m}" ${m===r.mat?'selected':''}>${MAT[m]}</option>`).join('')}</select></label></div></div>
       <div class="s">${fmt(sum)}<div class="d" style="font-weight:400">${fmt(RATES[r.mat]).replace(' сум','')} за м²</div></div></div>`;}).join('');
-  $('#oTotal').textContent=fmt(total);
-  const diff=Math.abs(real-claimed)>0.05;
-  $('#reprice').classList.toggle('on',diff&&!approved);
-  $('#approved').classList.toggle('on',approved);
-  $('#repriceTxt').textContent=`По заявке ${claimed.toFixed(2).replace('.',',')} м², по замеру ${real.toFixed(2).replace('.',',')} м². Новая сумма ${fmt(total)}.`;
+  const due=pay(total), wasDue=pay(claimedRaw);
+  $('#oTotal').textContent=fmt(due);
+  $('#minNote').textContent = total<MIN ? `По площади ${fmt(total)}. Минимальный заказ ${fmt(MIN)}, поэтому к оплате ${fmt(MIN)}.` : `По площади ${fmt(total)}. Минимальный заказ ${fmt(MIN)} уже перекрыт.`;
+  const diff=Math.abs(real-claimed)>0.05, priceChanged=due!==wasDue;
+  $('#reprice').classList.toggle('on',diff&&priceChanged&&!approved);
+  $('#approved').classList.toggle('on',approved||(diff&&!priceChanged));
+  $('#approved').textContent = approved ? 'Клиент подтвердил новую сумму в боте. Можно стирать.' : 'Площадь изменилась, но сумма та же: действует минимальный заказ. Согласовывать не нужно.';
+  $('#repriceTxt').textContent=`По заявке ${claimed.toFixed(2).replace('.',',')} м² (${fmt(wasDue)}), по замеру ${real.toFixed(2).replace('.',',')} м². Новая сумма ${fmt(due)}.`;
   $('#hist').innerHTML=hist.map(h=>`<li><time>${h[0]}</time><span>${h[1]}</span></li>`).join('');
-  const o=orders.find(x=>x.id==='А-1043'); o.sum=total;
+  const o=orders.find(x=>x.id==='А-1043'); o.sum=due;
 }
 $('#rugs').addEventListener('change',e=>{const t=e.target; if(!t.dataset.k)return; const r=rugs[t.dataset.i]; r[t.dataset.k]=t.dataset.k==='mat'?t.value:Math.max(30,+t.value||30); approved=false; renderOrder(); board();});
 $('#sendApprove').addEventListener('click',()=>{hist.unshift(['11:20','Отправлено клиенту на согласование']); toast('Бот отправил Мадине новую сумму с кнопкой «Согласна»'); setTimeout(()=>{approved=true; hist.unshift(['11:24','Клиент нажал «Согласна» в боте']); const o=orders.find(x=>x.id==='А-1043'); o.alert=false; o.when='согласовано'; renderOrder(); board();},1400);});
-$('#nextStage').addEventListener('click',()=>{ if(oStage===3&&!approved){toast('Сначала согласуйте новую сумму с клиентом');return;} if(oStage<STAGES.length-1){oStage++; const o=orders.find(x=>x.id==='А-1043'); o.st=oStage; hist.unshift(['сейчас',`Этап «${STAGES[oStage]}». Бот: ${BOTMSG[oStage]||''}`]); renderOrder(); board(); toast(`Клиенту ушло: ${BOTMSG[oStage]||STAGES[oStage]}`);} });
+$('#nextStage').addEventListener('click',()=>{ if(oStage===3&&!approved&&$('#reprice').classList.contains('on')){toast('Сначала согласуйте новую сумму с клиентом');return;} if(oStage<STAGES.length-1){oStage++; const o=orders.find(x=>x.id==='А-1043'); o.st=oStage; hist.unshift(['сейчас',`Этап «${STAGES[oStage]}». Бот: ${BOTMSG[oStage]||''}`]); renderOrder(); board(); toast(`Клиенту ушло: ${BOTMSG[oStage]||STAGES[oStage]}`);} });
 
 /* driver */
 const stops=[
   {t:'10:00–12:00',k:'in',a:'Яшнабад, ул. Тузель, 12, кв. 40',w:'Забор 2 ковров · Мадина · позвонить за час'},
-  {t:'12:30–13:30',k:'out',a:'Яккасарай, ул. Шота Руставели, 55',w:'Доставка 1 ковра · Анна · оплата 120 000 сум наличными'},
+  {t:'12:30–13:30',k:'out',a:'Яккасарай, ул. Шота Руставели, 55',w:'Доставка 1 ковра · Анна · оплата 225 000 сум наличными'},
   {t:'14:00–15:00',k:'in',a:'Бектемир, ул. Ахиллес, 8',w:'Забор 3 ковров · Нигора · домофон не работает'},
   {t:'16:00–17:00',k:'out',a:'Мирзо-Улугбек, массив Кара-Су 4, д. 21',w:'Доставка 4 ковров · Дилшод · оплачено картой'},
   {t:'18:00–19:00',k:'in',a:'Сергели, 7-й квартал, д. 3',w:'Забор 2 ковров · Шахзод · 1-й заказ'}
@@ -397,15 +404,15 @@ const script=[
   ['me','Шерсть'],
   ['b','Пришлите размер (например 2×3 м) или фото ковра с рулеткой'],
   ['me','2 на 3'],
-  ['b','Примерно 48 000 сум (шерсть, 6 м², 8 000 сум за м²). Точную сумму подтвердим после замера. Когда удобно забрать?','kbd:Сегодня|Завтра|Выбрать время'],
+  ['b','По площади выходит 48 000 сум (шерсть, 6 м², 8 000 сум за м²). Минимальный заказ у нас 225 000 сум, так что можно добавить ещё ковры или дорожки, сумма не изменится, пока по площади не станет больше 225 000.','kbd:Добавить ковёр|Только этот'],
+  ['me','Добавлю дорожку и ковёр в детскую'],
+  ['b','Отлично, всё равно 225 000 сум. Точную сумму подтвердим после замера. Когда удобно забрать?','kbd:Сегодня|Завтра|Выбрать время'],
   ['me','Завтра утром'],
   ['b','Записали: завтра с 10:00 до 12:00. Пришлите адрес или геолокацию'],
   ['me','📍 Геолокация'],
   ['b','Заявка А-1043 принята. Накануне напомним, а водитель позвонит за час до приезда.'],
-  ['b','Ковры у нас. Площадь по замеру 6,6 м² вместо 6. Новая сумма 52 800 сум. Подтверждаете?','kbd:Согласна|Позвоните мне'],
-  ['me','Согласна'],
-  ['b','Спасибо! Ковёр в стирке. Сообщим, когда будет готов.'],
-  ['b','Ковёр чистый и сухой. Когда привезти?','kbd:Сегодня вечером|Завтра'],
+  ['b','Ковры у нас, замерили и сфотографировали. Сумма 225 000 сум, как и договаривались. Сообщим, когда будут готовы.'],
+  ['b','Ковры чистые и сухие. Когда привезти?','kbd:Сегодня вечером|Завтра'],
   ['me','Сегодня вечером'],
   ['b','Водитель выехал, будет примерно через 30 минут.'],
   ['b','Спасибо, что выбрали Avrora! Оцените нас, пожалуйста, на картах — это займёт минуту.','kbd:Google Карты|Яндекс Карты']
